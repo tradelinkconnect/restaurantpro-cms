@@ -1,0 +1,6 @@
+{
+  "name": "Kolachi Flame & Spice Karachi",
+  "description": "Authentic Karachi restaurant website featuring mobile-responsive categorised menu, online table reservations, interactive food gallery, location & delivery coverage, live customer social feedback, and AI culinary assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
