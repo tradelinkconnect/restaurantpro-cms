@@ -13,12 +13,14 @@ import {
 } from 'lucide-react';
 import { RESTAURANT_BRANCHES, DELIVERY_ZONES } from '../data/restaurantData';
 import { RestaurantBranch } from '../types';
+import type { WebsiteSettings } from '../types/websiteSettings';
 
 interface LocationSectionProps {
   branches?: RestaurantBranch[];
+  settings: WebsiteSettings;
 }
 
-export const LocationSection: React.FC<LocationSectionProps> = ({ branches: propBranches }) => {
+export const LocationSection: React.FC<LocationSectionProps> = ({ branches: propBranches, settings }) => {
   const [branchList, setBranchList] = useState<RestaurantBranch[]>(propBranches || RESTAURANT_BRANCHES);
   const [activeBranchId, setActiveBranchId] = useState<string>('b1');
   const [areaSearch, setAreaSearch] = useState<string>('');
@@ -69,7 +71,7 @@ export const LocationSection: React.FC<LocationSectionProps> = ({ branches: prop
             Find Us in Karachi & Delivery Coverage
           </h2>
           <p className="text-zinc-400 text-sm sm:text-base">
-            Visit our oceanview rooftop in Clifton, courtyard in DHA Phase 6, or SMCHS hub. We also deliver piping hot Karahi & Biryani across Karachi!
+            {settings.address ? `Visit us at ${settings.address}.` : "View our restaurant location and delivery information."}
           </p>
         </div>
 

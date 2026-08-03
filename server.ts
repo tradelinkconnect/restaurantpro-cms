@@ -115,49 +115,106 @@ function getGeminiClient() {
 }
 
 // Health Check
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', restaurant: 'Kolachi Flame & Spice Karachi' });
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok', application: 'RestaurantPro' });
 });
 
-// AI Culinary Assistant Route
+type AssistantMenuItem = {
+  name: string;
+  category?: string;
+  price?: number;
+  description?: string;
+  spiceLevel?: number;
+  vegetarian?: boolean;
+  tags?: string[];
+};
+
+function safeAssistantContext(input: any) {
+  const menuItems: AssistantMenuItem[] = Array.isArray(input?.menuItems)
+    ? input.menuItems.slice(0, 60).map((item: any) => ({
+        name: String(item?.name || '').slice(0, 120),
+        category: String(item?.category || '').slice(0, 80),
+        price: Number(item?.price || 0),
+        description: String(item?.description || '').slice(0, 300),
+        spiceLevel: Number(item?.spiceLevel || 0),
+        vegetarian: Boolean(item?.vegetarian),
+        tags: Array.isArray(item?.tags) ? item.tags.slice(0, 8).map((tag: any) => String(tag).slice(0, 40)) : [],
+      })).filter((item: AssistantMenuItem) => item.name)
+    : [];
+
+  return {
+    restaurantName: String(input?.restaurantName || 'the restaurant').slice(0, 120),
+    tagline: String(input?.tagline || '').slice(0, 200),
+    description: String(input?.description || '').slice(0, 700),
+    address: String(input?.address || '').slice(0, 300),
+    openingHours: String(input?.openingHours || '').slice(0, 200),
+    currency: String(input?.currency || 'PKR').slice(0, 10),
+    assistantName: String(input?.assistantName || 'Restaurant Assistant').slice(0, 80),
+    tone: String(input?.tone || 'Warm, concise and helpful').slice(0, 200),
+    maxRecommendations: Math.max(1, Math.min(8, Number(input?.maxRecommendations || 4))),
+    useLiveMenu: input?.useLiveMenu !== false,
+    fallbackMessage: String(input?.fallbackMessage || 'Please explore our current menu for available choices.').slice(0, 500),
+    menuItems,
+  };
+}
+
+// AI assistant uses the current CMS identity and live menu supplied by the public app.
 app.post('/api/ai-assistant', async (req, res) => {
   try {
-    const { prompt, preferences } = req.body;
+    const prompt = String(req.body?.prompt || '').trim().slice(0, 1200);
+    if (!prompt) return res.status(400).json({ error: 'A question is required.' });
+
+    const preferences = req.body?.preferences || {};
+    const context = safeAssistantContext(req.body?.restaurantContext);
+    const allowedNames = context.menuItems.map(item => item.name);
+    const suggestions = allowedNames.slice(0, context.maxRecommendations);
     const ai = getGeminiClient();
 
     if (!ai) {
+      const availableText = suggestions.length
+        ? ` Current recommendations: ${suggestions.join(', ')}.`
+        : ' Please explore the current menu for available dishes.';
       return res.json({
-        answer: `Welcome to Kolachi Flame & Spice! For ${preferences?.guests || 'your group'}, I highly recommend starting with our signature Shinwari Mutton Karahi cooked in fresh tomatoes & ginger, paired with charcoal-smoked Chicken Malai Boti and piping hot Garlic Naan. Finish off with our famous Matka Kheer!`,
-        suggestedDishes: ['Shinwari Mutton Karahi', 'Reshmi Malai Boti', 'Garlic Naan Basket', 'Special Matka Kheer']
+        answer: `${context.fallbackMessage}${availableText}`,
+        suggestedDishes: suggestions,
       });
     }
 
-    const systemInstruction = `You are "Zaiqa", the expert master chef & AI host of "Kolachi Flame & Spice Karachi", a top-tier authentic restaurant in Karachi, Pakistan.
-Your role is to guide guests through our rich culinary offerings, suggest meal combinations, recommend spice levels, explain traditional Karachi cooking techniques (such as charcoal dum, cast iron karahi woks, handi gravies, Peshawari Shinwari style), suggest ideal dish pairings (like piping hot Roghani Naan, Mint Raita, Fresh Salad, and Karak Doodh Patti Chai), and provide warm Karachi hospitality.
-Format your answer concisely with warm, helpful tone, bullet points when recommending dishes, and include prices in PKR (Rs.) context.`;
+    const menuJson = context.useLiveMenu ? JSON.stringify(context.menuItems) : '[]';
+    const systemInstruction = `You are ${context.assistantName}, the official menu assistant for ${context.restaurantName}.
+Restaurant tagline: ${context.tagline}
+Restaurant description: ${context.description}
+Address: ${context.address}
+Opening hours: ${context.openingHours}
+Currency: ${context.currency}
+Tone: ${context.tone}
 
-    const userPrompt = `Guest question: "${prompt}".
-Preferences context: ${JSON.stringify(preferences || {})}.
-Suggest appropriate signature Karachi dishes from our menu.`;
+LIVE AVAILABLE MENU JSON:
+${menuJson}
 
+Rules:
+1. Never invent a restaurant name, branch, menu item, price, offer or ingredient.
+2. When live-menu mode is enabled, recommend only item names present in LIVE AVAILABLE MENU JSON.
+3. Recommend at most ${context.maxRecommendations} items.
+4. Clearly say when the menu does not contain enough information.
+5. Do not claim an order or reservation has been completed.
+6. Keep the response concise and useful.`;
+
+    const userPrompt = `Guest question: ${JSON.stringify(prompt)}\nPreferences: ${JSON.stringify(preferences)}`;
     const response = await ai.models.generateContent({
       model: 'gemini-3.6-flash',
       contents: userPrompt,
-      config: {
-        systemInstruction,
-        temperature: 0.7,
-      }
+      config: { systemInstruction, temperature: 0.45 },
     });
 
-    const text = response.text || "Thank you for asking! I recommend trying our signature Shinwari Mutton Karahi and Chicken Biryani with Karak Chai.";
-    res.json({ answer: text });
-
-  } catch (error: any) {
-    console.error('Error calling Gemini API:', error);
-    res.status(500).json({
-      error: 'Failed to generate recommendation',
-      answer: 'Welcome to Kolachi Flame! We recommend our customer favorite: Shinwari Mutton Karahi & Smoked Malai Boti.'
-    });
+    const text = response.text || context.fallbackMessage;
+    // Suggested buttons are constrained to real menu names even when the model writes free text.
+    const mentioned = allowedNames.filter(name => text.toLowerCase().includes(name.toLowerCase())).slice(0, context.maxRecommendations);
+    res.json({ answer: text, suggestedDishes: mentioned.length ? mentioned : suggestions });
+  } catch (error) {
+    console.error('Error calling AI assistant:', error);
+    const context = safeAssistantContext(req.body?.restaurantContext);
+    res.status(500).json({ answer: context.fallbackMessage, suggestedDishes: context.menuItems.slice(0, context.maxRecommendations).map(item => item.name) });
   }
 });
 

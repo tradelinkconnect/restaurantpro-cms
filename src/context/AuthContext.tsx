@@ -1,12 +1,10 @@
 import { createContext, useCallback, useEffect, useMemo, useState, type PropsWithChildren } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
+import { fetchStaffProfile } from "../lib/staff";
+import type { StaffProfile, StaffPermission } from "../types/staff";
 
-interface AdminProfile {
-  userId: string;
-  displayName: string | null;
-  isActive: boolean;
-}
+type AdminProfile = StaffProfile;
 
 interface LoginResult { success: boolean; error?: string }
 
@@ -17,6 +15,7 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   isAdmin: boolean;
   isLoading: boolean;
+  hasPermission: (permission: StaffPermission) => boolean;
   login: (email: string, password: string) => Promise<LoginResult>;
   logout: () => Promise<void>;
 }
@@ -24,19 +23,7 @@ interface AuthContextValue {
 export const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 async function fetchAdminProfile(userId: string): Promise<AdminProfile | null> {
-  const { data, error } = await supabase
-    .from("admin_users")
-    .select("user_id, display_name, is_active")
-    .eq("user_id", userId)
-    .eq("is_active", true)
-    .maybeSingle();
-
-  if (error || !data) {
-    if (error) console.error("Admin access verification failed:", error.message);
-    return null;
-  }
-
-  return { userId: data.user_id, displayName: data.display_name, isActive: data.is_active };
+  return fetchStaffProfile(userId);
 }
 
 export function AuthProvider({ children }: PropsWithChildren) {
@@ -108,6 +95,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
     setAdminProfile(null);
   }, []);
 
+  const hasPermission = useCallback((permission: StaffPermission) => Boolean(adminProfile?.role.permissions.includes(permission)), [adminProfile]);
+
   const value = useMemo(() => ({
     session,
     user: session?.user ?? null,
@@ -117,7 +106,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
     isLoading,
     login,
     logout,
-  }), [session, adminProfile, isLoading, login, logout]);
+    hasPermission,
+  }), [session, adminProfile, isLoading, login, logout, hasPermission]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -4,6 +4,7 @@ export interface WebsiteSettings {
   tagline: string;
   description: string;
   logoUrl: string;
+  faviconUrl: string;
   heroImageUrl: string;
   phone: string;
   whatsapp: string;
@@ -22,31 +23,62 @@ export interface WebsiteSettings {
   footerText: string;
   maintenanceMode: boolean;
   reservationsEnabled: boolean;
+  primaryColor: string;
+  secondaryColor: string;
+  accentColor: string;
+  backgroundColor: string;
+  textColor: string;
+  headingFont: string;
+  bodyFont: string;
+  buttonRadius: number;
+  aiEnabled: boolean;
+  aiAssistantName: string;
+  aiWelcomeMessage: string;
+  aiTone: string;
+  aiUseLiveMenu: boolean;
+  aiMaxRecommendations: number;
+  aiFallbackMessage: string;
   updatedAt?: string;
 }
 
 export const defaultWebsiteSettings: WebsiteSettings = {
   id: 1,
-  restaurantName: "Kolachi Flame & Spice House",
-  tagline: "Grill & Spice House • Karachi",
-  description: "Karachi’s premier destination for authentic Shinwari Karahis, charcoal-smoked Behari Kababs and rooftop dining.",
+  restaurantName: "Your Restaurant",
+  tagline: "Fresh food, warm hospitality",
+  description: "Welcome to our restaurant. Update this description from Website Settings.",
   logoUrl: "",
+  faviconUrl: "",
   heroImageUrl: "",
-  phone: "+92 21 3584 9901",
-  whatsapp: "+92 300 8299100",
-  email: "info@kolachiflame.com",
-  address: "Clifton, Karachi, Pakistan",
-  googleMapsUrl: "https://maps.google.com",
-  openingHours: "Mon – Sun: 12:00 PM – 2:00 AM",
+  phone: "",
+  whatsapp: "",
+  email: "",
+  address: "",
+  googleMapsUrl: "",
+  openingHours: "",
   currency: "PKR",
   timezone: "Asia/Karachi",
-  facebookUrl: "https://facebook.com",
-  instagramUrl: "https://instagram.com",
+  facebookUrl: "",
+  instagramUrl: "",
   tiktokUrl: "",
   youtubeUrl: "",
-  seoTitle: "Kolachi Flame & Spice House Karachi",
-  seoDescription: "Authentic Karachi barbecue, karahi, biryani and rooftop dining.",
+  seoTitle: "Your Restaurant",
+  seoDescription: "Restaurant menu, reservations and online ordering.",
   footerText: "All rights reserved.",
   maintenanceMode: false,
   reservationsEnabled: true,
+  primaryColor: "#d97706",
+  secondaryColor: "#18181b",
+  accentColor: "#f59e0b",
+  backgroundColor: "#09090b",
+  textColor: "#ffffff",
+  headingFont: "Georgia, serif",
+  bodyFont: "Inter, system-ui, sans-serif",
+  buttonRadius: 12,
+  aiEnabled: true,
+  aiAssistantName: "Restaurant Assistant",
+  aiWelcomeMessage: "Welcome! Tell me how many guests you have or ask for menu recommendations.",
+  aiTone: "Warm, concise and helpful",
+  aiUseLiveMenu: true,
+  aiMaxRecommendations: 4,
+  aiFallbackMessage: "I’m sorry, I could not prepare a recommendation right now. Please explore our current menu.",
 };

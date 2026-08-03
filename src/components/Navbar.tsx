@@ -81,13 +81,14 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           <div className="flex items-center gap-4">
-            <button 
+            {settings.aiEnabled ? <button 
               onClick={onOpenAIModal}
-              className="flex items-center gap-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 px-2.5 py-0.5 rounded-full text-xs transition border border-amber-500/30 font-medium"
+              className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs transition border font-medium"
+              style={{borderColor:settings.primaryColor,color:settings.accentColor,backgroundColor:`${settings.primaryColor}22`}}
             >
-              <Sparkles className="w-3 h-3 text-amber-400 animate-spin" style={{ animationDuration: '4s' }} />
-              <span>Ask Zaiqa AI</span>
-            </button>
+              <Sparkles className="w-3 h-3" />
+              <span>Ask {settings.aiAssistantName}</span>
+            </button> : null}
             <a 
               href={`tel:${settings.phone.replace(/[^+\d]/g, "")}`} 
               className="hidden md:flex items-center gap-1 text-amber-200 hover:text-white transition"
@@ -108,8 +109,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('menu')}
             className="flex items-center gap-3 cursor-pointer group"
           >
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-amber-500 via-orange-600 to-red-700 flex items-center justify-center shadow-lg shadow-orange-950/50 group-hover:scale-105 transition duration-300 border border-amber-400/40">
-              <Flame className="w-6 h-6 sm:w-7 sm:h-7 text-white fill-amber-200" />
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center overflow-hidden shadow-lg group-hover:scale-105 transition duration-300 border border-white/20" style={{backgroundColor:settings.primaryColor}}>
+              {settings.logoUrl ? <img src={settings.logoUrl} alt={`${settings.restaurantName} logo`} className="h-full w-full object-contain p-1" /> : <Flame className="w-6 h-6 sm:w-7 sm:h-7 text-white" />}
             </div>
             <div>
               <span className="text-lg sm:text-2xl font-bold tracking-tight text-white flex items-center gap-1 font-serif">

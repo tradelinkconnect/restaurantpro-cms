@@ -1,1 +1,31 @@
 @import "tailwindcss";
+
+.reservation-field > input,
+.reservation-field > select {
+  width: 100%;
+  border: 1px solid rgb(63 63 70);
+  border-radius: .75rem;
+  background: rgb(9 9 11);
+  padding: .75rem 1rem;
+  color: white;
+  outline: none;
+}
+.reservation-field > input:focus,
+.reservation-field > select:focus { border-color: rgb(245 158 11); }
+.input { width:100%; border:1px solid rgb(63 63 70); border-radius:.75rem; background:rgb(24 24 27); padding:.7rem .85rem; color:white; outline:none; }
+.input:focus { border-color:rgb(217 119 6); box-shadow:0 0 0 2px rgb(217 119 6 / .2); }
+
+:root {
+  --brand-primary: #d97706;
+  --brand-secondary: #18181b;
+  --brand-accent: #f59e0b;
+  --brand-background: #09090b;
+  --brand-text: #ffffff;
+  --brand-heading-font: Georgia, serif;
+  --brand-body-font: Inter, system-ui, sans-serif;
+  --brand-button-radius: 12px;
+}
+
+body { background: var(--brand-background); color: var(--brand-text); font-family: var(--brand-body-font); }
+h1, h2, h3, .font-serif { font-family: var(--brand-heading-font); }
+button, .rounded-xl { border-radius: var(--brand-button-radius); }

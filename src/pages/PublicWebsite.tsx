@@ -17,7 +17,7 @@ export default function PublicWebsite() {
   const [activeTab, setActiveTab] = useState<string>('menu');
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
     try {
-      const saved = localStorage.getItem('kolachi_cart');
+      const saved = localStorage.getItem('restaurantpro_cart');
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -60,7 +60,7 @@ export default function PublicWebsite() {
 
   useEffect(() => {
     try {
-      localStorage.setItem('kolachi_cart', JSON.stringify(cartItems));
+      localStorage.setItem('restaurantpro_cart', JSON.stringify(cartItems));
     } catch (e) {
       console.error('Failed to save cart state');
     }
@@ -146,13 +146,13 @@ export default function PublicWebsite() {
             onOpenAIModal={() => setAiModalOpen(true)}
           />
 
-          {settings.reservationsEnabled ? <BookingSection /> : null}
-          <LocationSection branches={branches} />
+          {settings.reservationsEnabled ? <BookingSection settings={settings} /> : null}
+          <LocationSection branches={branches} settings={settings} />
           <GallerySection
             galleryItems={galleryItems}
             onSelectDishToOrder={handleSelectDishToOrder}
           />
-          <SocialSection />
+          <SocialSection settings={settings} />
         </>
       </main>
 
@@ -174,6 +174,7 @@ export default function PublicWebsite() {
         onUpdateQuantity={handleUpdateCartQuantity}
         onRemoveItem={handleRemoveCartItem}
         onClearCart={handleClearCart}
+        settings={settings}
       />
 
       {/* Zaiqa AI Culinary Bot Assistant Modal */}
@@ -181,6 +182,8 @@ export default function PublicWebsite() {
         isOpen={aiModalOpen}
         onClose={() => setAiModalOpen(false)}
         onSelectDishToOrder={handleSelectDishToOrder}
+        settings={settings}
+        menuItems={menuItems}
       />
 
     </div>

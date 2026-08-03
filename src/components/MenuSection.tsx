@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { MenuItem, CuisineCategory, CartItem } from '../types';
 import { MENU_ITEMS } from '../data/restaurantData';
+import { supabase } from '../lib/supabase';
+import type { MenuCategoryRecord, MenuItemRecord } from '../types/menu';
 
 interface MenuSectionProps {
   onAddToCart: (item: CartItem) => void;
@@ -26,20 +28,41 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
   menuItems: propMenuItems
 }) => {
   const [itemsList, setItemsList] = useState<MenuItem[]>(propMenuItems || MENU_ITEMS);
+  const [dynamicCategories, setDynamicCategories] = useState<MenuCategoryRecord[]>([]);
 
   useEffect(() => {
     if (propMenuItems && propMenuItems.length > 0) {
       setItemsList(propMenuItems);
-    } else {
-      fetch('/api/menu')
-        .then(r => r.json())
-        .then(data => {
-          if (Array.isArray(data) && data.length > 0) {
-            setItemsList(data);
-          }
-        })
-        .catch(() => {});
+      return;
     }
+    const loadMenu = async () => {
+      const [categoryResult, itemResult] = await Promise.all([
+        supabase.from('menu_categories').select('*').eq('is_active', true).order('sort_order').order('name'),
+        supabase.from('menu_items').select('*, menu_categories(name,slug,icon)').eq('is_available', true).order('sort_order').order('name'),
+      ]);
+      if (categoryResult.data) setDynamicCategories(categoryResult.data as MenuCategoryRecord[]);
+      if (itemResult.data && itemResult.data.length > 0) {
+        const mapped = (itemResult.data as MenuItemRecord[]).map((item) => ({
+          id: item.id,
+          name: item.name,
+          urduName: item.urdu_name ?? undefined,
+          category: (item.menu_categories?.slug ?? 'all') as CuisineCategory,
+          price: Number(item.discount_price ?? item.price),
+          description: item.description,
+          image: item.image_url || MENU_ITEMS[0]?.image || '',
+          spiceLevel: item.spice_level,
+          isHalal: item.is_halal,
+          isChefSpecial: item.is_featured,
+          isVegetarian: item.is_vegetarian,
+          isGlutenFree: item.is_gluten_free,
+          portionSize: item.portion_size,
+          prepTimeMinutes: item.preparation_time_minutes,
+          tags: item.tags,
+        }));
+        setItemsList(mapped);
+      }
+    };
+    void loadMenu();
   }, [propMenuItems]);
 
   const [selectedCategory, setSelectedCategory] = useState<CuisineCategory>('all');
@@ -54,16 +77,18 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
   const [itemQuantity, setItemQuantity] = useState<number>(1);
   const [addedToast, setAddedToast] = useState<string | null>(null);
 
-  const categories: { id: CuisineCategory; label: string; icon: string }[] = [
-    { id: 'all', label: 'All Specialties', icon: '🍽️' },
-    { id: 'karahi-handi', label: 'Karahi & Handi', icon: '🍲' },
-    { id: 'charcoal-bbq', label: 'Charcoal BBQ', icon: '🍢' },
-    { id: 'biryani-rice', label: 'Biryani & Rice', icon: '🍚' },
-    { id: 'street-chaat', label: 'Street & Chaat', icon: '🥙' },
-    { id: 'fusion-continental', label: 'Fusion & Pizza', icon: '🍕' },
-    { id: 'desserts-mithai', label: 'Desserts & Mithai', icon: '🍰' },
-    { id: 'drinks-chai', label: 'Karak Chai & Drinks', icon: '☕' },
-  ];
+  const categories: { id: CuisineCategory; label: string; icon: string }[] = dynamicCategories.length > 0
+    ? [{ id: 'all', label: 'All Specialties', icon: '🍽️' }, ...dynamicCategories.map((category) => ({ id: category.slug as CuisineCategory, label: category.name, icon: category.icon }))]
+    : [
+      { id: 'all', label: 'All Specialties', icon: '🍽️' },
+      { id: 'karahi-handi', label: 'Karahi & Handi', icon: '🍲' },
+      { id: 'charcoal-bbq', label: 'Charcoal BBQ', icon: '🍢' },
+      { id: 'biryani-rice', label: 'Biryani & Rice', icon: '🍚' },
+      { id: 'street-chaat', label: 'Street & Chaat', icon: '🥙' },
+      { id: 'fusion-continental', label: 'Fusion & Pizza', icon: '🍕' },
+      { id: 'desserts-mithai', label: 'Desserts & Mithai', icon: '🍰' },
+      { id: 'drinks-chai', label: 'Karak Chai & Drinks', icon: '☕' },
+    ];
 
   const extraAddonsList = [
     { name: 'Piping Hot Garlic Naan', price: 120 },

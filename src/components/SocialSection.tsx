@@ -11,8 +11,9 @@ import {
   Share2
 } from 'lucide-react';
 import { Review } from '../types';
+import type { WebsiteSettings } from '../types/websiteSettings';
 
-export const SocialSection: React.FC = () => {
+export const SocialSection: React.FC<{ settings: WebsiteSettings }> = ({ settings }) => {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -21,8 +22,8 @@ export const SocialSection: React.FC = () => {
   const [handle, setHandle] = useState('');
   const [rating, setRating] = useState<number>(5);
   const [comment, setComment] = useState('');
-  const [dishRecommended, setDishRecommended] = useState('Shinwari Mutton Karahi');
-  const [branchVisited, setBranchVisited] = useState('Clifton Seaview Rooftop');
+  const [dishRecommended, setDishRecommended] = useState('');
+  const [branchVisited, setBranchVisited] = useState('Main Branch');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
@@ -161,7 +162,7 @@ export const SocialSection: React.FC = () => {
             <div className="flex justify-center text-amber-400 gap-1">
               <Instagram className="w-6 h-6 text-pink-500" />
             </div>
-            <p className="text-3xl font-extrabold text-white font-serif">#KolachiFlame</p>
+            <p className="text-3xl font-extrabold text-white font-serif">#{settings.restaurantName.replace(/\s+/g, '')}</p>
             <p className="text-xs text-zinc-400">Trending Karachi Foodie Hashtag</p>
           </div>
 
@@ -245,7 +246,7 @@ export const SocialSection: React.FC = () => {
             <div>
               <span className="text-xs font-bold text-amber-400 uppercase tracking-widest">SHARE YOUR EXPERIENCE</span>
               <h3 className="text-xl font-bold font-serif text-white">Leave a Review</h3>
-              <p className="text-xs text-zinc-400">Visited Kolachi Flame recently? Share your feedback with our kitchen team!</p>
+              <p className="text-xs text-zinc-400">Visited {settings.restaurantName} recently? Share your feedback with our kitchen team!</p>
             </div>
 
             {submittedSuccess && (
@@ -303,7 +304,7 @@ export const SocialSection: React.FC = () => {
                 <label className="text-xs font-semibold text-zinc-300 block mb-1">Favorite Dish Tried:</label>
                 <input
                   type="text"
-                  placeholder="e.g. Shinwari Mutton Karahi, Malai Boti..."
+                  placeholder="Enter the menu item you recommend..."
                   value={dishRecommended}
                   onChange={(e) => setDishRecommended(e.target.value)}
                   className="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-xs text-white"
@@ -317,7 +318,7 @@ export const SocialSection: React.FC = () => {
                   onChange={(e) => setBranchVisited(e.target.value)}
                   className="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-xs text-white"
                 >
-                  <option value="Clifton Seaview Rooftop">Clifton Seaview Rooftop</option>
+                  <option value="Main Branch">{settings.address || "Main Branch"}</option>
                   <option value="DHA Phase 6 Courtyard">DHA Phase 6 Courtyard</option>
                   <option value="Sindhi Muslim Society Branch">Sindhi Muslim Society Branch</option>
                 </select>
