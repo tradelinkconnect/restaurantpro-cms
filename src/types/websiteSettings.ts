@@ -38,6 +38,19 @@ export interface WebsiteSettings {
   aiUseLiveMenu: boolean;
   aiMaxRecommendations: number;
   aiFallbackMessage: string;
+  menuBadge: string;
+  menuTitle: string;
+  menuSubtitle: string;
+  menuSearchPlaceholder: string;
+  locationsBadge: string;
+  locationsTitle: string;
+  locationsSubtitle: string;
+  deliveryCheckerTitle: string;
+  deliveryCheckerDescription: string;
+  reviewsBadge: string;
+  reviewsTitle: string;
+  reviewsSubtitle: string;
+  reviewsEnabled: boolean;
   updatedAt?: string;
 }
 
@@ -55,8 +68,8 @@ export const defaultWebsiteSettings: WebsiteSettings = {
   address: "",
   googleMapsUrl: "",
   openingHours: "",
-  currency: "PKR",
-  timezone: "Asia/Karachi",
+  currency: "USD",
+  timezone: "UTC",
   facebookUrl: "",
   instagramUrl: "",
   tiktokUrl: "",
@@ -81,4 +94,17 @@ export const defaultWebsiteSettings: WebsiteSettings = {
   aiUseLiveMenu: true,
   aiMaxRecommendations: 4,
   aiFallbackMessage: "I’m sorry, I could not prepare a recommendation right now. Please explore our current menu.",
+  menuBadge: "Our menu",
+  menuTitle: "Explore our menu",
+  menuSubtitle: "Browse current dishes, prices and availability.",
+  menuSearchPlaceholder: "Search menu items...",
+  locationsBadge: "Locations & delivery",
+  locationsTitle: "Visit us or check delivery coverage",
+  locationsSubtitle: "Find a branch, contact us or check whether delivery is available in your area.",
+  deliveryCheckerTitle: "Check your delivery area",
+  deliveryCheckerDescription: "Enter your neighborhood or area name.",
+  reviewsBadge: "Customer reviews",
+  reviewsTitle: "What our customers say",
+  reviewsSubtitle: "Read approved customer feedback or share your experience.",
+  reviewsEnabled: true,
 };

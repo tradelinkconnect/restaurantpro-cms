@@ -2,19 +2,28 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Sparkles, X, Send, Bot, User, UtensilsCrossed } from 'lucide-react';
 import type { WebsiteSettings } from '../types/websiteSettings';
 import type { MenuItem } from '../types';
+import { supabase } from '../lib/supabase';
 
 interface AIAssistantModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectDishToOrder?: (dishName: string) => void;
   settings: WebsiteSettings;
-  menuItems: MenuItem[];
+  menuItems?: MenuItem[];
 }
 
 interface ChatMessage { id: string; sender: 'ai' | 'user'; text: string; suggestedDishes?: string[]; }
 
-export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onClose, onSelectDishToOrder, settings, menuItems }) => {
-  const availableItems = useMemo(() => menuItems.slice(0, 60), [menuItems]);
+export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onClose, onSelectDishToOrder, settings, menuItems = [] }) => {
+  const [liveItems, setLiveItems] = useState<MenuItem[]>(menuItems);
+  useEffect(() => {
+    if (menuItems.length) { setLiveItems(menuItems); return; }
+    void supabase.from("menu_items").select("*, menu_categories(slug)").eq("is_available", true).order("sort_order").then(({data}) => {
+      if (!data) return;
+      setLiveItems(data.map((item: any) => ({ id:item.id, name:item.name, urduName:item.urdu_name ?? undefined, category:(item.menu_categories?.slug ?? "all"), price:Number(item.discount_price ?? item.price), description:item.description ?? "", image:item.image_url ?? "", spiceLevel:item.spice_level ?? 0, isHalal:item.is_halal !== false, isChefSpecial:item.is_featured, isVegetarian:item.is_vegetarian, isGlutenFree:item.is_gluten_free, portionSize:item.portion_size ?? "", prepTimeMinutes:item.preparation_time_minutes ?? 0, tags:item.tags ?? [] })));
+    });
+  }, [menuItems]);
+  const availableItems = useMemo(() => liveItems.slice(0, 60), [liveItems]);
   const firstSuggestions = availableItems.slice(0, Math.max(1, settings.aiMaxRecommendations)).map(item => item.name);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputQuery, setInputQuery] = useState('');

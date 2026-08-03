@@ -9,7 +9,7 @@ import { SocialSection } from '../components/SocialSection';
 import { AIAssistantModal } from '../components/AIAssistantModal';
 import { CartDrawer } from '../components/CartDrawer';
 import { Footer } from '../components/Footer';
-import { CartItem, MenuItem, RestaurantBranch, GalleryItem } from '../types';
+import { CartItem } from '../types';
 import { useWebsiteSettings } from '../hooks/useWebsiteSettings';
 
 export default function PublicWebsite() {
@@ -26,30 +26,6 @@ export default function PublicWebsite() {
 
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
   const [aiModalOpen, setAiModalOpen] = useState(false);
-
-  // Dynamic stores for admin edits
-  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
-  const [branches, setBranches] = useState<RestaurantBranch[]>([]);
-  const [galleryItems, setGalleryItems] = useState<GalleryItem[]>([]);
-
-  const fetchAppData = async () => {
-    try {
-      const [m, b, g] = await Promise.all([
-        fetch('/api/menu').then(r => r.json()),
-        fetch('/api/branches').then(r => r.json()),
-        fetch('/api/gallery').then(r => r.json())
-      ]);
-      if (Array.isArray(m)) setMenuItems(m);
-      if (Array.isArray(b)) setBranches(b);
-      if (Array.isArray(g)) setGalleryItems(g);
-    } catch (err) {
-      console.error('Error syncing app data:', err);
-    }
-  };
-
-  useEffect(() => {
-    fetchAppData();
-  }, []);
 
   useEffect(() => {
     document.title = settings.seoTitle || settings.restaurantName;
@@ -141,18 +117,17 @@ export default function PublicWebsite() {
           />
 
           <MenuSection
-            menuItems={menuItems}
             onAddToCart={handleAddToCart}
             onOpenAIModal={() => setAiModalOpen(true)}
+            settings={settings}
           />
 
           {settings.reservationsEnabled ? <BookingSection settings={settings} /> : null}
-          <LocationSection branches={branches} settings={settings} />
+          <LocationSection settings={settings} />
           <GallerySection
-            galleryItems={galleryItems}
             onSelectDishToOrder={handleSelectDishToOrder}
           />
-          <SocialSection settings={settings} />
+          {settings.reviewsEnabled ? <SocialSection settings={settings} /> : null}
         </>
       </main>
 
@@ -183,7 +158,6 @@ export default function PublicWebsite() {
         onClose={() => setAiModalOpen(false)}
         onSelectDishToOrder={handleSelectDishToOrder}
         settings={settings}
-        menuItems={menuItems}
       />
 
     </div>

@@ -12,22 +12,24 @@ import {
   Info
 } from 'lucide-react';
 import { MenuItem, CuisineCategory, CartItem } from '../types';
-import { MENU_ITEMS } from '../data/restaurantData';
 import { supabase } from '../lib/supabase';
 import type { MenuCategoryRecord, MenuItemRecord } from '../types/menu';
+import type { WebsiteSettings } from '../types/websiteSettings';
 
 interface MenuSectionProps {
   onAddToCart: (item: CartItem) => void;
   onOpenAIModal: () => void;
   menuItems?: MenuItem[];
+  settings: WebsiteSettings;
 }
 
 export const MenuSection: React.FC<MenuSectionProps> = ({
   onAddToCart,
   onOpenAIModal,
-  menuItems: propMenuItems
+  menuItems: propMenuItems,
+  settings
 }) => {
-  const [itemsList, setItemsList] = useState<MenuItem[]>(propMenuItems || MENU_ITEMS);
+  const [itemsList, setItemsList] = useState<MenuItem[]>(propMenuItems || []);
   const [dynamicCategories, setDynamicCategories] = useState<MenuCategoryRecord[]>([]);
 
   useEffect(() => {
@@ -49,7 +51,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
           category: (item.menu_categories?.slug ?? 'all') as CuisineCategory,
           price: Number(item.discount_price ?? item.price),
           description: item.description,
-          image: item.image_url || MENU_ITEMS[0]?.image || '',
+          image: item.image_url || '',
           spiceLevel: item.spice_level,
           isHalal: item.is_halal,
           isChefSpecial: item.is_featured,
@@ -71,7 +73,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
 
   // Customize modal state
   const [activeModalItem, setActiveModalItem] = useState<MenuItem | null>(null);
-  const [selectedSpice, setSelectedSpice] = useState<string>('Karachi Medium');
+  const [selectedSpice, setSelectedSpice] = useState<string>('Medium');
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   const [specialInstructions, setSpecialInstructions] = useState('');
   const [itemQuantity, setItemQuantity] = useState<number>(1);
@@ -80,23 +82,10 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
   const categories: { id: CuisineCategory; label: string; icon: string }[] = dynamicCategories.length > 0
     ? [{ id: 'all', label: 'All Specialties', icon: '🍽️' }, ...dynamicCategories.map((category) => ({ id: category.slug as CuisineCategory, label: category.name, icon: category.icon }))]
     : [
-      { id: 'all', label: 'All Specialties', icon: '🍽️' },
-      { id: 'karahi-handi', label: 'Karahi & Handi', icon: '🍲' },
-      { id: 'charcoal-bbq', label: 'Charcoal BBQ', icon: '🍢' },
-      { id: 'biryani-rice', label: 'Biryani & Rice', icon: '🍚' },
-      { id: 'street-chaat', label: 'Street & Chaat', icon: '🥙' },
-      { id: 'fusion-continental', label: 'Fusion & Pizza', icon: '🍕' },
-      { id: 'desserts-mithai', label: 'Desserts & Mithai', icon: '🍰' },
-      { id: 'drinks-chai', label: 'Karak Chai & Drinks', icon: '☕' },
+      { id: 'all', label: 'All items', icon: '🍽️' },
     ];
 
-  const extraAddonsList = [
-    { name: 'Piping Hot Garlic Naan', price: 120 },
-    { name: 'Traditional Roghani Naan', price: 140 },
-    { name: 'Fresh Mint & Zeera Raita', price: 150 },
-    { name: 'Fresh Salad & Green Chillies Basket', price: 150 },
-    { name: 'Extra Desi Ghee Drizzle', price: 200 }
-  ];
+  const extraAddonsList: Array<{name:string;price:number}> = [];
 
   const filteredItems = useMemo(() => {
     return itemsList.filter((item) => {
@@ -124,7 +113,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
 
   const handleOpenCustomizeModal = (item: MenuItem) => {
     setActiveModalItem(item);
-    setSelectedSpice(item.spiceLevel === 3 ? 'Karachi Fire (Spicy)' : item.spiceLevel === 1 ? 'Mild Spice' : 'Karachi Medium');
+    setSelectedSpice(item.spiceLevel >= 3 ? 'Extra spicy' : item.spiceLevel === 1 ? 'Mild' : 'Medium');
     setSelectedOptions([]);
     setSpecialInstructions('');
     setItemQuantity(1);
@@ -161,7 +150,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
 
     onAddToCart(cartItem);
 
-    setAddedToast(`Added ${itemQuantity}x ${activeModalItem.name} to takeaway cart!`);
+    setAddedToast(`Added ${itemQuantity} × ${activeModalItem.name} to cart.`);
     setTimeout(() => setAddedToast(null), 3500);
 
     setActiveModalItem(null);
@@ -175,13 +164,13 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
         <div className="text-center space-y-3 max-w-3xl mx-auto mb-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold">
             <UtensilsCrossed className="w-3.5 h-3.5" />
-            <span>CATEGORIZED MOBILE MENU</span>
+            <span>{settings.menuBadge}</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold font-serif text-white">
-            Karachi Heritage & Contemporary Menu
+            {settings.menuTitle}
           </h2>
           <p className="text-zinc-400 text-sm sm:text-base">
-            Prepared fresh to order using premium halal meats, pure Desi Ghee, and charcoal smoking techniques. Prices in PKR (Rs.).
+            {settings.menuSubtitle} Prices in {settings.currency}.
           </p>
         </div>
 
@@ -202,7 +191,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
               <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3.5" />
               <input
                 type="text"
-                placeholder="Search Karahi, Biryani, Behari Kabab..."
+                placeholder={settings.menuSearchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none transition"
@@ -228,7 +217,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                     : 'bg-zinc-950 text-zinc-300 hover:bg-zinc-800'
                 }`}
               >
-                All Dishes
+                All items
               </button>
               <button
                 onClick={() => setDietaryFilter('chef')}
@@ -442,7 +431,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
             <div className="space-y-2">
               <label className="text-xs font-bold text-zinc-300 uppercase tracking-wider">Select Spice Level:</label>
               <div className="grid grid-cols-3 gap-2">
-                {['Mild Spice', 'Karachi Medium', 'Karachi Fire (Spicy)'].map((lvl) => (
+                {['Mild', 'Medium', 'Extra spicy'].map((lvl) => (
                   <button
                     key={lvl}
                     type="button"

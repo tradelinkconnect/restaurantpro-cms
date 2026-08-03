@@ -1,13 +1,12 @@
 import React from 'react';
 import { Sparkles, CalendarCheck, UtensilsCrossed, Clock, MapPin, Phone, ShieldCheck } from 'lucide-react';
-import { heroFeastImage } from '../data/restaurantData';
 import type { WebsiteSettings } from '../types/websiteSettings';
 
 interface HeroProps { onExploreMenu: () => void; onBookTable: () => void; onOpenAIModal: () => void; settings: WebsiteSettings; }
 
 export const Hero: React.FC<HeroProps> = ({ onExploreMenu, onBookTable, onOpenAIModal, settings }) => (
   <section className="relative min-h-[85vh] flex items-center overflow-hidden py-20 text-white" style={{backgroundColor:settings.backgroundColor}}>
-    <div className="absolute inset-0"><img src={settings.heroImageUrl || heroFeastImage} alt={`${settings.restaurantName} restaurant`} className="h-full w-full object-cover opacity-35"/><div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/65 to-black/35"/></div>
+    <div className="absolute inset-0"><img src={settings.heroImageUrl || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='900'%3E%3Crect width='100%25' height='100%25' fill='%2318181b'/%3E%3C/svg%3E"} alt={`${settings.restaurantName} restaurant`} className="h-full w-full object-cover opacity-35"/><div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/65 to-black/35"/></div>
     <div className="relative z-10 mx-auto grid max-w-7xl gap-10 px-4 lg:grid-cols-12 lg:px-8">
       <div className="space-y-6 lg:col-span-8">
         <div className="inline-flex rounded-full border px-4 py-2 text-sm font-semibold" style={{borderColor:`${settings.primaryColor}80`,color:settings.accentColor,backgroundColor:`${settings.primaryColor}18`}}>{settings.tagline}</div>

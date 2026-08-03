@@ -26,6 +26,18 @@ const textFields: Array<{ key: StringKey; label: string; type?: string; section:
   { key: "seoTitle", label: "SEO title", section: "SEO", required: true },
   { key: "seoDescription", label: "SEO description", section: "SEO", wide: true },
   { key: "footerText", label: "Footer copyright text", section: "SEO", wide: true },
+  { key: "menuBadge", label: "Menu badge", section: "Public sections" },
+  { key: "menuTitle", label: "Menu title", section: "Public sections" },
+  { key: "menuSubtitle", label: "Menu description", section: "Public sections", wide: true },
+  { key: "menuSearchPlaceholder", label: "Menu search placeholder", section: "Public sections" },
+  { key: "locationsBadge", label: "Locations badge", section: "Public sections" },
+  { key: "locationsTitle", label: "Locations title", section: "Public sections" },
+  { key: "locationsSubtitle", label: "Locations description", section: "Public sections", wide: true },
+  { key: "deliveryCheckerTitle", label: "Delivery checker title", section: "Public sections" },
+  { key: "deliveryCheckerDescription", label: "Delivery checker description", section: "Public sections", wide: true },
+  { key: "reviewsBadge", label: "Reviews badge", section: "Public sections" },
+  { key: "reviewsTitle", label: "Reviews title", section: "Public sections" },
+  { key: "reviewsSubtitle", label: "Reviews description", section: "Public sections", wide: true },
 ];
 
 const colorFields: Array<{ key: StringKey; label: string }> = [
@@ -86,6 +98,10 @@ export default function WebsiteSettings() {
       background_color: form.backgroundColor, text_color: form.textColor, heading_font: form.headingFont.trim(), body_font: form.bodyFont.trim(), button_radius: form.buttonRadius,
       ai_enabled: form.aiEnabled, ai_assistant_name: form.aiAssistantName.trim(), ai_welcome_message: form.aiWelcomeMessage.trim(), ai_tone: form.aiTone.trim(),
       ai_use_live_menu: form.aiUseLiveMenu, ai_max_recommendations: form.aiMaxRecommendations, ai_fallback_message: form.aiFallbackMessage.trim(),
+      menu_badge: form.menuBadge.trim(), menu_title: form.menuTitle.trim(), menu_subtitle: form.menuSubtitle.trim(), menu_search_placeholder: form.menuSearchPlaceholder.trim(),
+      locations_badge: form.locationsBadge.trim(), locations_title: form.locationsTitle.trim(), locations_subtitle: form.locationsSubtitle.trim(),
+      delivery_checker_title: form.deliveryCheckerTitle.trim(), delivery_checker_description: form.deliveryCheckerDescription.trim(),
+      reviews_badge: form.reviewsBadge.trim(), reviews_title: form.reviewsTitle.trim(), reviews_subtitle: form.reviewsSubtitle.trim(), reviews_enabled: form.reviewsEnabled,
     };
     const { error } = await supabase.from("website_settings").upsert(payload, { onConflict: "id" });
     setSaving(false);
@@ -112,7 +128,7 @@ export default function WebsiteSettings() {
 
     <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5"><h2 className="mb-4 flex items-center gap-2 text-lg font-bold"><Bot className="w-5 text-amber-400"/>AI Assistant</h2><div className="grid gap-4 md:grid-cols-2"><label className="grid gap-2"><span className="text-sm font-semibold">Assistant name</span><input value={form.aiAssistantName} onChange={e=>setForm(p=>({...p,aiAssistantName:e.target.value}))} className="rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2"/></label><label className="grid gap-2"><span className="text-sm font-semibold">Tone</span><input value={form.aiTone} onChange={e=>setForm(p=>({...p,aiTone:e.target.value}))} className="rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2"/></label><label className="grid gap-2 md:col-span-2"><span className="text-sm font-semibold">Welcome message</span><textarea rows={3} value={form.aiWelcomeMessage} onChange={e=>setForm(p=>({...p,aiWelcomeMessage:e.target.value}))} className="rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2"/></label><label className="grid gap-2 md:col-span-2"><span className="text-sm font-semibold">Fallback message</span><textarea rows={2} value={form.aiFallbackMessage} onChange={e=>setForm(p=>({...p,aiFallbackMessage:e.target.value}))} className="rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2"/></label><label className="grid gap-2"><span className="text-sm font-semibold">Maximum recommendations</span><input type="number" min="1" max="8" value={form.aiMaxRecommendations} onChange={e=>setForm(p=>({...p,aiMaxRecommendations:Number(e.target.value)}))} className="rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2"/></label><Toggle label="Enable AI assistant" checked={form.aiEnabled} onChange={v=>setForm(p=>({...p,aiEnabled:v}))}/><Toggle label="Use only live available menu" checked={form.aiUseLiveMenu} onChange={v=>setForm(p=>({...p,aiUseLiveMenu:v}))}/></div></section>
 
-    <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5"><h2 className="mb-4 text-lg font-bold">Availability</h2><div className="grid gap-4 md:grid-cols-2"><Toggle label="Reservations enabled" checked={form.reservationsEnabled} onChange={v=>setForm(p=>({...p,reservationsEnabled:v}))}/><Toggle label="Maintenance mode" checked={form.maintenanceMode} onChange={v=>setForm(p=>({...p,maintenanceMode:v}))}/></div></section>
+    <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5"><h2 className="mb-4 text-lg font-bold">Availability</h2><div className="grid gap-4 md:grid-cols-2"><Toggle label="Reservations enabled" checked={form.reservationsEnabled} onChange={v=>setForm(p=>({...p,reservationsEnabled:v}))}/><Toggle label="Reviews enabled" checked={form.reviewsEnabled} onChange={v=>setForm(p=>({...p,reviewsEnabled:v}))}/><Toggle label="Maintenance mode" checked={form.maintenanceMode} onChange={v=>setForm(p=>({...p,maintenanceMode:v}))}/></div></section>
   </form>;
 }
 

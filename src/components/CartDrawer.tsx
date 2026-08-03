@@ -110,7 +110,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     e.preventDefault();
     if (couponCode.trim().toUpperCase() === 'WELCOME10') {
       setDiscountPercent(10);
-      setCouponAppliedMsg('10% Karachi Foodie Discount Applied!');
+      setCouponAppliedMsg('Discount applied.');
     } else if (couponCode.trim().toUpperCase() === 'WELCOME15') {
       setDiscountPercent(15);
       setCouponAppliedMsg('15% First Order Discount Applied!');
@@ -515,7 +515,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
                     {deliveryType === 'delivery' && (
                       <div>
-                        <label className="text-[11px] font-semibold text-zinc-400 block mb-1">Street Address in Karachi *</label>
+                        <label className="text-[11px] font-semibold text-zinc-400 block mb-1">Delivery address *</label>
                         <textarea
                           rows={2}
                           required

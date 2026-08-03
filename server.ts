@@ -2,7 +2,9 @@ import express from 'express';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI } from '@google/genai';
-import { MENU_ITEMS, RESTAURANT_BRANCHES, GALLERY_ITEMS } from './src/data/restaurantData';
+const MENU_ITEMS: any[] = [];
+const RESTAURANT_BRANCHES: any[] = [];
+const GALLERY_ITEMS: any[] = [];
 import { MenuItem, RestaurantBranch, GalleryItem, Reservation, Review } from './src/types';
 
 const app = express();
@@ -25,7 +27,7 @@ let reservationsStore: Reservation[] = [
     guests: 4,
     date: '2026-08-05',
     time: '20:00',
-    branch: 'Clifton Seaview Rooftop',
+    branch: 'Main Branch',
     seating: 'Rooftop Ocean Breeze',
     occasion: 'Family Dinner',
     specialRequests: 'Rooftop view table near balcony edge if possible.',
@@ -41,7 +43,7 @@ let reservationsStore: Reservation[] = [
     guests: 2,
     date: '2026-08-03',
     time: '21:30',
-    branch: 'DHA Phase 6 Courtyard',
+    branch: 'Second Branch',
     seating: 'Indoor VIP Hall',
     occasion: 'Anniversary',
     specialRequests: 'Cake candle presentation after barbecue course.',
@@ -53,13 +55,13 @@ let reservationsStore: Reservation[] = [
 let reviewsStore: Review[] = [
   {
     id: 'rev-1',
-    author: 'Hamza Khan',
+    author: 'Customer',
     handle: '@hamzakhan_foodie',
     avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
     rating: 5,
-    comment: 'The Mutton Karahi in Desi Ghee at Clifton branch with the ocean breeze is unbeatable! Piping hot garlic naan and the Karak Chai rounded off the night perfectly.',
-    dishRecommended: 'Shinwari Mutton Karahi',
-    branchVisited: 'Clifton Seaview Rooftop',
+    comment: 'The food was fresh, well prepared and served with excellent hospitality.',
+    dishRecommended: 'Menu item',
+    branchVisited: 'Main Branch',
     platform: 'Instagram',
     date: '2 hours ago',
     verified: true,
@@ -73,7 +75,7 @@ let reviewsStore: Review[] = [
     rating: 5,
     comment: 'Booked a table for 10 for my parents anniversary. The rooftop seating atmosphere was mesmerizing and the service was 10/10. Must try the Malai Boti and Shahi Tukda!',
     dishRecommended: 'Reshmi Malai Boti & Shahi Tukda',
-    branchVisited: 'Clifton Seaview Rooftop',
+    branchVisited: 'Main Branch',
     platform: 'Google',
     date: '1 day ago',
     verified: true,
@@ -85,9 +87,9 @@ let reviewsStore: Review[] = [
     handle: '@bilaleats_pk',
     avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80',
     rating: 5,
-    comment: 'Best Chicken Biryani in DHA! Potato was perfectly soft, masala was fragrant without being overwhelmingly oily. Will definitely return with family.',
-    dishRecommended: 'Karachi Special Chicken Biryani',
-    branchVisited: 'DHA Phase 6 Courtyard',
+    comment: 'A very enjoyable meal with balanced flavours and friendly service.',
+    dishRecommended: 'Menu item',
+    branchVisited: 'Second Branch',
     platform: 'Zomato',
     date: '3 days ago',
     verified: true,
@@ -226,7 +228,7 @@ app.get('/api/menu', (req, res) => {
 app.post('/api/menu', (req, res) => {
   const newItem: MenuItem = {
     id: `m-${Date.now()}`,
-    name: req.body.name || 'New Karachi Dish',
+    name: req.body.name || 'New menu item',
     urduName: req.body.urduName || '',
     category: req.body.category || 'karahi-handi',
     price: Number(req.body.price) || 1200,
@@ -280,14 +282,14 @@ app.get('/api/branches', (req, res) => {
 app.post('/api/branches', (req, res) => {
   const newBranch: RestaurantBranch = {
     id: `b-${Date.now()}`,
-    name: req.body.name || 'New Karachi Outlet',
-    address: req.body.address || 'Karachi, Pakistan',
-    area: req.body.area || 'Karachi Central',
+    name: req.body.name || 'New branch',
+    address: req.body.address || '',
+    area: req.body.area || '',
     phone: req.body.phone || '+92 21 3584 9900',
     whatsapp: req.body.whatsapp || '+92 300 0000000',
     hours: req.body.hours || '12:00 PM – 1:00 AM Daily',
-    mapEmbedUrl: req.body.mapEmbedUrl || 'https://maps.google.com/maps?q=Karachi&t=&z=15&ie=UTF8&iwloc=&output=embed',
-    googleMapsUrl: req.body.googleMapsUrl || 'https://maps.google.com/?q=Karachi',
+    mapEmbedUrl: req.body.mapEmbedUrl || '',
+    googleMapsUrl: req.body.googleMapsUrl || '',
     image: req.body.image || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80',
     seatingTypes: Array.isArray(req.body.seatingTypes) ? req.body.seatingTypes : ['Indoor Dining', 'Outdoor Terrace'],
     features: Array.isArray(req.body.features) ? req.body.features : ['Air Conditioned', 'Valet Parking']
@@ -327,7 +329,7 @@ app.get('/api/gallery', (req, res) => {
 app.post('/api/gallery', (req, res) => {
   const newGalleryItem: GalleryItem = {
     id: `g-${Date.now()}`,
-    title: req.body.title || 'Karachi Dish Showcase',
+    title: req.body.title || 'Gallery item',
     category: req.body.category || 'dishes',
     image: req.body.image || 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=800&q=80',
     description: req.body.description || 'Authentic dish showcase.',
@@ -382,7 +384,7 @@ app.post('/api/reservations', (req, res) => {
     guests: Number(guests) || 2,
     date,
     time,
-    branch: branch || 'Clifton Seaview Rooftop',
+    branch: branch || 'Main Branch',
     seating: seating || 'Rooftop Ocean Breeze',
     occasion: occasion || 'Casual Dining',
     specialRequests: specialRequests || '',
@@ -436,7 +438,7 @@ app.post('/api/reviews', (req, res) => {
     rating: Number(rating) || 5,
     comment,
     dishRecommended: dishRecommended || 'Signature Karahi',
-    branchVisited: branchVisited || 'Clifton Seaview Rooftop',
+    branchVisited: branchVisited || 'Main Branch',
     platform: platform || 'Direct',
     date: req.body.date || 'Just now',
     verified: verified !== undefined ? Boolean(verified) : true,
