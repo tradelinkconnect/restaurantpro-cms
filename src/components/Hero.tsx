@@ -10,25 +10,28 @@ import {
   Star 
 } from 'lucide-react';
 import { heroFeastImage } from '../data/restaurantData';
+import type { WebsiteSettings } from '../types/websiteSettings';
 
 interface HeroProps {
   onExploreMenu: () => void;
   onBookTable: () => void;
   onOpenAIModal: () => void;
+  settings: WebsiteSettings;
 }
 
 export const Hero: React.FC<HeroProps> = ({
   onExploreMenu,
   onBookTable,
-  onOpenAIModal
+  onOpenAIModal,
+  settings
 }) => {
   return (
     <section className="relative min-h-[85vh] flex items-center justify-center overflow-hidden bg-zinc-950 text-white pt-6 pb-16">
       {/* Background Hero Image with Dark Gradient Layer */}
       <div className="absolute inset-0 z-0">
         <img
-          src={heroFeastImage}
-          alt="Kolachi Karachi Culinary Feast"
+          src={settings.heroImageUrl || heroFeastImage}
+          alt={`${settings.restaurantName} culinary experience`}
           className="w-full h-full object-cover object-center opacity-40 scale-105 transition duration-1000"
           referrerPolicy="no-referrer"
         />
@@ -45,19 +48,19 @@ export const Hero: React.FC<HeroProps> = ({
             {/* Top Badge */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs sm:text-sm font-semibold tracking-wide">
               <Flame className="w-4 h-4 text-amber-500 fill-amber-500" />
-              <span>Karachi's Premier Barbecue & Karahi House</span>
+              <span>{settings.tagline}</span>
               <span className="hidden sm:inline text-amber-400/50">•</span>
               <span className="hidden sm:inline text-amber-200">Clifton & DHA Branches</span>
             </div>
 
             {/* Display Headline */}
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white font-serif leading-[1.15]">
-              Savor the True Flavors of <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-500 to-red-500">Karachi Culinary Art</span>
+              {settings.restaurantName}
             </h1>
 
             {/* Subtext description */}
             <p className="text-base sm:text-xl text-zinc-300 max-w-2xl font-light leading-relaxed">
-              Experience sizzling Shinwari Karahis in pure Desi Ghee, melt-in-mouth Charcoal Behari Kababs, and authentic layered Chicken Dum Biryani served with Karachi’s sea breeze atmosphere.
+              {settings.description}
             </p>
 
             {/* Action Buttons */}

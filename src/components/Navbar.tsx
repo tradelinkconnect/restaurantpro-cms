@@ -16,6 +16,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { CartItem } from '../types';
+import type { WebsiteSettings } from '../types/websiteSettings';
 
 interface NavbarProps {
   activeTab: string;
@@ -24,6 +25,7 @@ interface NavbarProps {
   onOpenCart: () => void;
   onOpenAIModal: () => void;
   onOpenBooking: () => void;
+  settings: WebsiteSettings;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -32,7 +34,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   cartItems,
   onOpenCart,
   onOpenAIModal,
-  onOpenBooking
+  onOpenBooking,
+  settings
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
@@ -69,11 +72,11 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1 font-semibold text-amber-400">
-              <Flame className="w-3.5 h-3.5 text-amber-500 animate-pulse" /> Kolachi Flame Karachi
+              <Flame className="w-3.5 h-3.5 text-amber-500 animate-pulse" /> {settings.restaurantName}
             </span>
             <span className="hidden sm:inline text-amber-300/60">•</span>
             <span className="hidden sm:inline text-amber-200/90 flex items-center gap-1">
-              <Clock className="w-3 h-3 text-amber-400" /> Open Today: 12:00 PM – 2:00 AM
+              <Clock className="w-3 h-3 text-amber-400" /> {settings.openingHours}
             </span>
           </div>
 
@@ -86,11 +89,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span>Ask Zaiqa AI</span>
             </button>
             <a 
-              href="tel:+922135849901" 
+              href={`tel:${settings.phone.replace(/[^+\d]/g, "")}`} 
               className="hidden md:flex items-center gap-1 text-amber-200 hover:text-white transition"
             >
               <Phone className="w-3 h-3 text-amber-400" />
-              <span>+92 21 3584 9901</span>
+              <span>{settings.phone}</span>
             </a>
           </div>
         </div>
@@ -110,10 +113,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
             <div>
               <span className="text-lg sm:text-2xl font-bold tracking-tight text-white flex items-center gap-1 font-serif">
-                KOLACHI <span className="text-amber-500 font-sans font-light">FLAME</span>
+                {settings.restaurantName}
               </span>
               <p className="text-[10px] sm:text-xs text-amber-400/80 tracking-widest uppercase font-medium">
-                GRILL & SPICE HOUSE • KARACHI
+                {settings.tagline}
               </p>
             </div>
           </div>

@@ -10,8 +10,10 @@ import { AIAssistantModal } from '../components/AIAssistantModal';
 import { CartDrawer } from '../components/CartDrawer';
 import { Footer } from '../components/Footer';
 import { CartItem, MenuItem, RestaurantBranch, GalleryItem } from '../types';
+import { useWebsiteSettings } from '../hooks/useWebsiteSettings';
 
 export default function PublicWebsite() {
+  const { settings, isLoading: settingsLoading } = useWebsiteSettings();
   const [activeTab, setActiveTab] = useState<string>('menu');
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
     try {
@@ -48,6 +50,13 @@ export default function PublicWebsite() {
   useEffect(() => {
     fetchAppData();
   }, []);
+
+  useEffect(() => {
+    document.title = settings.seoTitle || settings.restaurantName;
+    let meta = document.querySelector('meta[name="description"]') as HTMLMetaElement | null;
+    if (!meta) { meta = document.createElement('meta'); meta.name = 'description'; document.head.appendChild(meta); }
+    meta.content = settings.seoDescription;
+  }, [settings]);
 
   useEffect(() => {
     try {
@@ -91,6 +100,10 @@ export default function PublicWebsite() {
     }
   };
 
+  if (!settingsLoading && settings.maintenanceMode) {
+    return <main className="min-h-screen grid place-items-center bg-zinc-950 p-6 text-center text-white"><section><h1 className="text-4xl font-bold text-amber-400">{settings.restaurantName}</h1><p className="mt-4 text-zinc-300">We are currently updating our website. Please contact us at {settings.phone}.</p></section></main>;
+  }
+
   return (
     <div className="min-h-screen bg-zinc-950 text-white font-sans selection:bg-amber-500 selection:text-zinc-950">
       
@@ -101,6 +114,7 @@ export default function PublicWebsite() {
         cartItems={cartItems}
         onOpenCart={() => setCartDrawerOpen(true)}
         onOpenAIModal={() => setAiModalOpen(true)}
+        settings={settings}
         onOpenBooking={() => {
           setActiveTab('booking');
           const el = document.getElementById('booking');
@@ -123,6 +137,7 @@ export default function PublicWebsite() {
               if (el) el.scrollIntoView({ behavior: 'smooth' });
             }}
             onOpenAIModal={() => setAiModalOpen(true)}
+            settings={settings}
           />
 
           <MenuSection
@@ -131,7 +146,7 @@ export default function PublicWebsite() {
             onOpenAIModal={() => setAiModalOpen(true)}
           />
 
-          <BookingSection />
+          {settings.reservationsEnabled ? <BookingSection /> : null}
           <LocationSection branches={branches} />
           <GallerySection
             galleryItems={galleryItems}
@@ -143,6 +158,7 @@ export default function PublicWebsite() {
 
       {/* Footer */}
       <Footer
+        settings={settings}
         onNavigate={(tab) => {
           setActiveTab(tab);
           const el = document.getElementById(tab);

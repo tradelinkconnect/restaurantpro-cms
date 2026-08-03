@@ -9,12 +9,14 @@ import {
   MessageCircle,
   Heart
 } from 'lucide-react';
+import type { WebsiteSettings } from '../types/websiteSettings';
 
 interface FooterProps {
   onNavigate: (tab: string) => void;
+  settings: WebsiteSettings;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
+export const Footer: React.FC<FooterProps> = ({ onNavigate, settings }) => {
   return (
     <footer className="bg-zinc-950 text-white border-t border-amber-900/40 pt-16 pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -28,17 +30,17 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <Flame className="w-6 h-6 text-zinc-950 fill-zinc-950" />
               </div>
               <span className="text-xl font-bold font-serif tracking-tight text-white">
-                KOLACHI <span className="text-amber-500 font-sans font-light">FLAME</span>
+                {settings.restaurantName}
               </span>
             </div>
 
             <p className="text-xs text-zinc-400 leading-relaxed">
-              Karachi’s premier destination for authentic Shinwari Karahis in pure Desi Ghee, charcoal-smoked Behari Kababs, and seaside rooftop dining on the Arabian Gulf coastline.
+              {settings.description}
             </p>
 
             <div className="flex items-center gap-3 pt-2">
               <a
-                href="https://instagram.com"
+                href={settings.instagramUrl || "#"}
                 target="_blank"
                 rel="noreferrer"
                 className="p-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-amber-400 border border-amber-900/40 transition"
@@ -46,7 +48,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <Instagram className="w-4 h-4" />
               </a>
               <a
-                href="https://facebook.com"
+                href={settings.facebookUrl || "#"}
                 target="_blank"
                 rel="noreferrer"
                 className="p-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-amber-400 border border-amber-900/40 transition"
@@ -54,7 +56,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <Facebook className="w-4 h-4" />
               </a>
               <a
-                href="https://wa.me/923008299100"
+                href={`https://wa.me/${settings.whatsapp.replace(/\D/g, "")}`}
                 target="_blank"
                 rel="noreferrer"
                 className="p-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-emerald-400 border border-amber-900/40 transition"
@@ -131,15 +133,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <div className="space-y-2 text-xs text-zinc-400">
               <p className="flex items-center gap-2">
                 <Clock className="w-3.5 h-3.5 text-amber-400" />
-                <span>Mon – Sun: 12:00 PM – 2:00 AM</span>
+                <span>{settings.openingHours}</span>
               </p>
               <p className="flex items-center gap-2">
                 <Phone className="w-3.5 h-3.5 text-amber-400" />
-                <span>Helpline: +92 21 3584 9901</span>
+                <span>Helpline: {settings.phone}</span>
               </p>
               <p className="flex items-center gap-2">
                 <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
-                <span>WhatsApp: +92 300 8299100</span>
+                <span>WhatsApp: {settings.whatsapp}</span>
               </p>
             </div>
 
@@ -152,7 +154,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
         {/* Bottom Copyright */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-500 gap-4">
-          <p>© {new Date().getFullYear()} Kolachi Flame & Spice House Karachi. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {settings.restaurantName}. {settings.footerText}</p>
           <p className="flex items-center gap-1">
             Crafted with <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500" /> for Karachi Foodies
           </p>
