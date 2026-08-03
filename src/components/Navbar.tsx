@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   Flame, 
   UtensilsCrossed, 
@@ -34,6 +35,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenBooking
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navigate = useNavigate();
 
   const totalCartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 
@@ -47,6 +49,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   ];
 
   const handleNavClick = (id: string) => {
+    if (id === 'admin') {
+      setMobileMenuOpen(false);
+      navigate('/admin/login');
+      return;
+    }
     setActiveTab(id);
     setMobileMenuOpen(false);
     const element = document.getElementById(id);

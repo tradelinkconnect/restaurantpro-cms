@@ -1,0 +1,3 @@
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
+export default function Unauthorized(){const navigate=useNavigate();const{logout}=useAuth();return <main className="min-h-screen bg-zinc-950 text-white grid place-items-center p-6"><section className="max-w-lg text-center"><p className="text-6xl font-black text-amber-500">403</p><h1 className="mt-4 text-3xl font-bold">Administrator access required</h1><p className="mt-3 text-zinc-400">This account is not authorized to access RestaurantPro CMS.</p><button onClick={async()=>{await logout();navigate('/admin/login',{replace:true})}} className="mt-6 rounded-xl bg-amber-500 px-5 py-3 font-bold text-zinc-950">Return to login</button></section></main>}
