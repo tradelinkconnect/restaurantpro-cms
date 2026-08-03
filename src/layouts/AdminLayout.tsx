@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { Flame, LayoutDashboard, LogOut, Globe2, MenuSquare, Images, CalendarCheck, ShoppingBag, ChevronDown, Settings, History, ClipboardList, Users, BarChart3, ShieldCheck } from "lucide-react";
+import { Flame, LayoutDashboard, LogOut, Globe2, MenuSquare, Images, CalendarCheck, ShoppingBag, ChevronDown, Settings, History, ClipboardList, Users, BarChart3, ShieldCheck, PanelsTopLeft, Navigation, PanelBottom } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useAuth } from "../hooks/useAuth";
 
@@ -16,7 +16,7 @@ export default function AdminLayout() {
       <nav className="mt-5 space-y-2">
         {hasPermission("dashboard.view")&&<NavLink to="/admin/dashboard" className={linkClass}><LayoutDashboard className="w-5"/>Dashboard</NavLink>}
         {(hasPermission("website.manage")||hasPermission("gallery.manage")||hasPermission("reservations.manage"))&&<Group label="Website" icon={<Globe2 className="w-5"/>} open={open.website} onToggle={()=>toggle('website')}>
-          {hasPermission("website.manage")&&<NavLink to="/admin/website-settings" className={linkClass}>Website Settings</NavLink>}
+          {hasPermission("website.manage")&&<><NavLink to="/admin/website-settings" className={linkClass}>Website & Theme</NavLink><NavLink to="/admin/business-content" className={linkClass}>Branches, Delivery & Reviews</NavLink></>}
           {hasPermission("gallery.manage")&&<NavLink to="/admin/gallery" className={linkClass}><Images className="w-4"/>Gallery</NavLink>}
           {hasPermission("reservations.manage")&&<NavLink to="/admin/reservations" className={linkClass}><CalendarCheck className="w-4"/>Reservations</NavLink>}
         </Group>}
@@ -32,6 +32,9 @@ export default function AdminLayout() {
         {hasPermission("customers.manage")&&<NavLink to="/admin/customers" className={linkClass}><Users className="w-5"/>Customers</NavLink>}
         {hasPermission("reports.view")&&<NavLink to="/admin/reports" className={linkClass}><BarChart3 className="w-5"/>Reports</NavLink>}
         {hasPermission("users.manage")&&<NavLink to="/admin/users" className={linkClass}><ShieldCheck className="w-5"/>Users & Roles</NavLink>}
+        {hasPermission("pages.manage")&&<NavLink to="/admin/cms/pages" className={linkClass}><PanelsTopLeft className="w-5"/>Page Builder</NavLink>}
+        {hasPermission("navigation.manage")&&<NavLink to="/admin/cms/navigation" className={linkClass}><Navigation className="w-5"/>Navigation</NavLink>}
+        {hasPermission("layout.manage")&&<NavLink to="/admin/cms/layout" className={linkClass}><PanelBottom className="w-5"/>Header & Footer</NavLink>}
       </nav>
     </aside>
     <section className="min-w-0"><header className="flex items-center justify-between border-b border-zinc-800 bg-zinc-900 px-6 py-4"><div><p className="text-xs uppercase text-zinc-500">Signed in as</p><strong>{adminProfile?.displayName || user?.email}</strong><p className="text-xs text-amber-500">{adminProfile?.role.name}</p></div><button onClick={handleLogout} className="flex items-center gap-2 rounded-xl border border-zinc-700 px-4 py-2 hover:bg-zinc-800"><LogOut className="w-4"/>Logout</button></header><main className="p-6"><Outlet/></main></section>
